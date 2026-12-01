@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "process-pieces": "node scripts/process-pieces.mjs"
+    "process-pieces": "node scripts/process-pieces.mjs",
+    "process-chess": "node scripts/process-chess-pieces.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.120.4",

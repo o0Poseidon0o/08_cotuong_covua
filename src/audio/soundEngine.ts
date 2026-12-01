@@ -306,6 +306,125 @@ class SoundEngine {
     this.playGuzhengNote(ctx, 392, now + 0.22, 1.0, 0.12);
   }
 
+  // ===== HARRY POTTER WIZARD'S CHESS PROCEDURAL STONE & MAGIC AUDIO =====
+  public playStoneSlide(heavy = false) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const dur = heavy ? 0.45 : 0.28;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.createNoiseBuffer(ctx, dur);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(heavy ? 240 : 420, now);
+    bp.frequency.exponentialRampToValueAtTime(heavy ? 160 : 280, now + dur);
+    bp.Q.value = 1.4;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(heavy ? 0.22 : 0.12, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    noise.connect(bp).connect(gain).connect(ctx.destination);
+    noise.start(now);
+  }
+
+  public playSpellCast() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc2.type = 'triangle';
+    osc.frequency.setValueAtTime(480, now);
+    osc.frequency.exponentialRampToValueAtTime(1280, now + 0.34);
+    osc2.frequency.setValueAtTime(720, now);
+    osc2.frequency.exponentialRampToValueAtTime(1920, now + 0.34);
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc.connect(gain);
+    osc2.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + 0.4);
+    osc2.stop(now + 0.4);
+  }
+
+  public playStoneLand(heavy = false) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(heavy ? 130 : 195, now);
+    osc.frequency.exponentialRampToValueAtTime(heavy ? 45 : 75, now + 0.12);
+    gain.gain.setValueAtTime(heavy ? 0.32 : 0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  public playStoneShatter(intensity = 1) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1) Heavy stone impact thud
+    this.playWarDrum(ctx, now, Math.min(0.42, 0.3 * intensity));
+
+    // 2) Crunchy marble fracture burst
+    const crunch = ctx.createBufferSource();
+    crunch.buffer = this.createNoiseBuffer(ctx, 0.52);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1400, now);
+    bp.frequency.exponentialRampToValueAtTime(280, now + 0.48);
+    bp.Q.value = 0.85;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.36 * Math.min(1.2, intensity), now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+    crunch.connect(bp).connect(gain).connect(ctx.destination);
+    crunch.start(now);
+
+    // 3) Clattering stone rubble pebbles bouncing after shatter
+    [0.09, 0.17, 0.24, 0.33].forEach((offset, idx) => {
+      const click = ctx.createOscillator();
+      const cGain = ctx.createGain();
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(920 - idx * 140 + Math.random() * 180, now + offset);
+      click.frequency.exponentialRampToValueAtTime(220, now + offset + 0.055);
+      cGain.gain.setValueAtTime(0.09 / (idx * 0.4 + 1), now + offset);
+      cGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+      click.connect(cGain).connect(ctx.destination);
+      click.start(now + offset);
+      click.stop(now + offset + 0.065);
+    });
+  }
+
+  public playMagicPromotion() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Ethereal Hogwarts celesta-like rising arpeggio
+    const freqs = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.075);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+      gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.075 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.075 + 0.75);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + idx * 0.075);
+      osc.stop(now + idx * 0.075 + 0.8);
+    });
+  }
+
   private playWarDrum(ctx: AudioContext, start: number, volume: number) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
